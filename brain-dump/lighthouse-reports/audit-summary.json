@@ -1,0 +1,727 @@
+{
+  "generatedAt": "2026-10-29T15:43:27.111Z",
+  "baseUrl": "http://127.0.0.1:4176",
+  "configuration": {
+    "repetitions": 3,
+    "categories": [
+      "performance",
+      "accessibility",
+      "best-practices",
+      "seo"
+    ],
+    "metricAudits": [
+      "largest-contentful-paint",
+      "cumulative-layout-shift",
+      "total-blocking-time"
+    ],
+    "profiles": [
+      {
+        "name": "desktop",
+        "preset": [
+          "--preset=desktop"
+        ]
+      },
+      {
+        "name": "mobile",
+        "preset": [
+          "--form-factor=mobile"
+        ]
+      }
+    ],
+    "pages": [
+      {
+        "name": "home",
+        "path": "/"
+      },
+      {
+        "name": "nft-detail",
+        "path": "/nft/reliquia-001"
+      }
+    ],
+    "chromeFlags": [
+      "--headless",
+      "--no-sandbox"
+    ]
+  },
+  "versions": {
+    "lighthouse": "13.6.0",
+    "node": "v24.21.0",
+    "chrome": "155.0.0.0",
+    "vite": "8.3.5",
+    "playwright": "1.64.1"
+  },
+  "environment": {
+    "platform": "win32",
+    "release": {
+      "name": "node",
+      "lts": "Krypton",
+      "sourceUrl": "https://nodejs.org/download/release/v24.21.0/node-v24.21.0.tar.gz",
+      "headersUrl": "https://nodejs.org/download/release/v24.21.0/node-v24.21.0-headers.tar.gz",
+      "libUrl": "https://nodejs.org/download/release/v24.21.0/win-x64/node.lib"
+    },
+    "cpu": "AMD Ryzen 7 3700X 8-Core Processor             ",
+    "logicalCpus": 16,
+    "totalMemoryBytes": 34265268224,
+    "hostUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/155.0.0.0 Safari/537.36",
+    "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",
+    "benchmarkIndex": 3115
+  },
+  "combinations": [
+    {
+      "profile": "desktop",
+      "page": "home",
+      "url": "http://127.0.0.1:4176/",
+      "medians": {
+        "categories": {
+          "performance": 99,
+          "accessibility": 96,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "largest-contentful-paint": 845.9677999999999,
+          "cumulative-layout-shift": 0.0003251684856038486,
+          "total-blocking-time": 0
+        }
+      },
+      "runs": [
+        {
+          "id": "desktop-home-run-1",
+          "categories": {
+            "performance": 99,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 845.9677999999999,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.0003251684856038486,
+              "display": "0"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        },
+        {
+          "id": "desktop-home-run-2",
+          "categories": {
+            "performance": 99,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 849.0444500000001,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.0003251684856038486,
+              "display": "0"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        },
+        {
+          "id": "desktop-home-run-3",
+          "categories": {
+            "performance": 99,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 843.19575,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.0003251684856038486,
+              "display": "0"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        }
+      ],
+      "diagnostics": {
+        "settings": {
+          "formFactor": "desktop",
+          "throttlingMethod": "simulate",
+          "throttling": {
+            "rttMs": 40,
+            "throughputKbps": 10240,
+            "requestLatencyMs": 0,
+            "downloadThroughputKbps": 0,
+            "uploadThroughputKbps": 0,
+            "cpuSlowdownMultiplier": 1
+          },
+          "screenEmulation": {
+            "mobile": false,
+            "width": 1350,
+            "height": 940,
+            "deviceScaleFactor": 1,
+            "disabled": false
+          }
+        },
+        "layoutShifts": [
+          {
+            "selector": "div.catalog-layout > aside.catalog-filter-panel > form.catalog-filters > fieldset.catalog-price-field",
+            "score": 0.0003251684856038486
+          }
+        ],
+        "lcpDiscovery": {
+          "priorityHinted": false,
+          "requestDiscoverable": false,
+          "eagerlyLoaded": false
+        },
+        "contrastIssues": [
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      "settings": {
+        "formFactor": "desktop",
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1350,
+          "height": 940,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        }
+      },
+      "representativeRun": "desktop-home-run-1",
+      "htmlReport": "desktop-home.html"
+    },
+    {
+      "profile": "desktop",
+      "page": "nft-detail",
+      "url": "http://127.0.0.1:4176/nft/reliquia-001",
+      "medians": {
+        "categories": {
+          "performance": 80,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "largest-contentful-paint": 857.3862499999998,
+          "cumulative-layout-shift": 0.41830707874196815,
+          "total-blocking-time": 0
+        }
+      },
+      "runs": [
+        {
+          "id": "desktop-nft-detail-run-1",
+          "categories": {
+            "performance": 80,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 858.4499,
+              "display": "0.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.41830707874196815,
+              "display": "0.418"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        },
+        {
+          "id": "desktop-nft-detail-run-2",
+          "categories": {
+            "performance": 80,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 857.3862499999998,
+              "display": "0.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.41830707874196815,
+              "display": "0.418"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        },
+        {
+          "id": "desktop-nft-detail-run-3",
+          "categories": {
+            "performance": 80,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 856.70635,
+              "display": "0.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.41830707874196815,
+              "display": "0.418"
+            },
+            "total-blocking-time": {
+              "value": 0,
+              "display": "0 ms"
+            }
+          }
+        }
+      ],
+      "diagnostics": {
+        "settings": {
+          "formFactor": "desktop",
+          "throttlingMethod": "simulate",
+          "throttling": {
+            "rttMs": 40,
+            "throughputKbps": 10240,
+            "requestLatencyMs": 0,
+            "downloadThroughputKbps": 0,
+            "uploadThroughputKbps": 0,
+            "cpuSlowdownMultiplier": 1
+          },
+          "screenEmulation": {
+            "mobile": false,
+            "width": 1350,
+            "height": 940,
+            "deviceScaleFactor": 1,
+            "disabled": false
+          }
+        },
+        "layoutShifts": [
+          {
+            "selector": "div#root > div.app-shell > main#main-content > div.nft-detail-page",
+            "score": 0.4145372301439779
+          },
+          {
+            "selector": "main#main-content > div.nft-detail-page > div.nft-detail-layout > section.nft-detail-information",
+            "score": 0.00376984859799026
+          }
+        ],
+        "lcpDiscovery": {
+          "priorityHinted": true,
+          "requestDiscoverable": false,
+          "eagerlyLoaded": true
+        },
+        "contrastIssues": [
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      "settings": {
+        "formFactor": "desktop",
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1350,
+          "height": 940,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        }
+      },
+      "representativeRun": "desktop-nft-detail-run-1",
+      "htmlReport": "desktop-nft-detail.html"
+    },
+    {
+      "profile": "mobile",
+      "page": "home",
+      "url": "http://127.0.0.1:4176/",
+      "medians": {
+        "categories": {
+          "performance": 100,
+          "accessibility": 96,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "largest-contentful-paint": 759.1966,
+          "cumulative-layout-shift": 0.00195055142854313,
+          "total-blocking-time": 15.999999999999773
+        }
+      },
+      "runs": [
+        {
+          "id": "mobile-home-run-1",
+          "categories": {
+            "performance": 100,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 759.1523,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.00195055142854313,
+              "display": "0.002"
+            },
+            "total-blocking-time": {
+              "value": 15.999999999999773,
+              "display": "20 ms"
+            }
+          }
+        },
+        {
+          "id": "mobile-home-run-2",
+          "categories": {
+            "performance": 100,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 760.8688999999999,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.00195055142854313,
+              "display": "0.002"
+            },
+            "total-blocking-time": {
+              "value": 18.5,
+              "display": "20 ms"
+            }
+          }
+        },
+        {
+          "id": "mobile-home-run-3",
+          "categories": {
+            "performance": 100,
+            "accessibility": 96,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 759.1966,
+              "display": "0.8 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.00195055142854313,
+              "display": "0.002"
+            },
+            "total-blocking-time": {
+              "value": 13,
+              "display": "10 ms"
+            }
+          }
+        }
+      ],
+      "diagnostics": {
+        "settings": {
+          "formFactor": "mobile",
+          "throttlingMethod": "simulate",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "screenEmulation": {
+            "mobile": true,
+            "width": 412,
+            "height": 823,
+            "deviceScaleFactor": 1.75,
+            "disabled": false
+          }
+        },
+        "layoutShifts": [
+          {
+            "selector": "div.catalog-layout > aside.catalog-filter-panel > form.catalog-filters > fieldset.catalog-price-field",
+            "score": 0.00195055142854313
+          }
+        ],
+        "lcpDiscovery": {},
+        "contrastIssues": [
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      "settings": {
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "screenEmulation": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        }
+      },
+      "representativeRun": "mobile-home-run-1",
+      "htmlReport": "mobile-home.html"
+    },
+    {
+      "profile": "mobile",
+      "page": "nft-detail",
+      "url": "http://127.0.0.1:4176/nft/reliquia-001",
+      "medians": {
+        "categories": {
+          "performance": 64,
+          "accessibility": 95,
+          "best-practices": 100,
+          "seo": 92
+        },
+        "metrics": {
+          "largest-contentful-paint": 3894.0812499999993,
+          "cumulative-layout-shift": 0.7743986598874588,
+          "total-blocking-time": 37
+        }
+      },
+      "runs": [
+        {
+          "id": "mobile-nft-detail-run-1",
+          "categories": {
+            "performance": 64,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 3916.0516000000002,
+              "display": "3.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.7743986598874588,
+              "display": "0.774"
+            },
+            "total-blocking-time": {
+              "value": 37,
+              "display": "40 ms"
+            }
+          }
+        },
+        {
+          "id": "mobile-nft-detail-run-2",
+          "categories": {
+            "performance": 64,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 3891.885350000001,
+              "display": "3.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.7743986598874588,
+              "display": "0.774"
+            },
+            "total-blocking-time": {
+              "value": 22,
+              "display": "20 ms"
+            }
+          }
+        },
+        {
+          "id": "mobile-nft-detail-run-3",
+          "categories": {
+            "performance": 64,
+            "accessibility": 95,
+            "best-practices": 100,
+            "seo": 92
+          },
+          "metrics": {
+            "largest-contentful-paint": {
+              "value": 3894.0812499999993,
+              "display": "3.9 s"
+            },
+            "cumulative-layout-shift": {
+              "value": 0.7743986598874588,
+              "display": "0.774"
+            },
+            "total-blocking-time": {
+              "value": 39,
+              "display": "40 ms"
+            }
+          }
+        }
+      ],
+      "diagnostics": {
+        "settings": {
+          "formFactor": "mobile",
+          "throttlingMethod": "simulate",
+          "throttling": {
+            "rttMs": 150,
+            "throughputKbps": 1638.4,
+            "requestLatencyMs": 562.5,
+            "downloadThroughputKbps": 1474.5600000000002,
+            "uploadThroughputKbps": 675,
+            "cpuSlowdownMultiplier": 4
+          },
+          "screenEmulation": {
+            "mobile": true,
+            "width": 412,
+            "height": 823,
+            "deviceScaleFactor": 1.75,
+            "disabled": false
+          }
+        },
+        "layoutShifts": [
+          {
+            "selector": "div.app-shell > main#main-content > div.nft-detail-page > div.nft-detail-layout",
+            "score": 0.7743986598874588
+          }
+        ],
+        "lcpDiscovery": {
+          "priorityHinted": true,
+          "requestDiscoverable": false,
+          "eagerlyLoaded": true
+        },
+        "contrastIssues": [
+          {
+            "selector": "article.nft-card > div.nft-card-content > div.nft-card-footer > span.nft-price-label",
+            "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.45 (foreground color: #8f7d6d, background color: #211710, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      "settings": {
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.5600000000002,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "screenEmulation": {
+          "mobile": true,
+          "width": 412,
+          "height": 823,
+          "deviceScaleFactor": 1.75,
+          "disabled": false
+        }
+      },
+      "representativeRun": "mobile-nft-detail-run-1",
+      "htmlReport": "mobile-nft-detail.html"
+    }
+  ]
+}
