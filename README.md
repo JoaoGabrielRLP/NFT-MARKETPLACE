@@ -39,6 +39,22 @@ Comandos disponiveis:
 
 O cliente Axios usa `/api` como base por padrao. `VITE_API_BASE_URL` permite configurar outra base. `VITE_ENABLE_MOCKS=true` ativa o worker; `VITE_MOCK_SCENARIO` e `VITE_MOCK_LATENCY_MS` selecionam o cenario inicial. `.env.example` serve como referencia para configuracoes locais. Nao coloque credenciais reais nessas variaveis.
 
+## Publicacao na Vercel
+
+O arquivo `vercel.json` configura o build de demonstracao (`npm run build:mock`), publica `dist/` e redireciona as rotas da SPA para `index.html`, permitindo abrir e atualizar diretamente paginas como `/nft/reliquia-001`. O build carrega `.env.mock`, portanto o MSW e ativado sem variaveis secretas ou backend externo.
+
+Para publicar pelo GitHub, importe `JoaoGabrielRLP/NFT-MARKETPLACE` na Vercel, selecione a branch `main` e mantenha os comandos definidos em `vercel.json`. A cada deploy, a Vercel executa o build configurado. Alternativamente, depois de autenticar e vincular o projeto com o CLI:
+
+```bash
+npx vercel login
+npx vercel link
+npx vercel --prod
+```
+
+Depois que o deploy estiver pronto, valide a URL raiz e uma rota de detalhe diretamente (por exemplo, `/nft/reliquia-001`) e atualize essa rota com o navegador. Confirme tambem cadastro/login, carrinho e checkout simulado; o estado do mock fica no `localStorage` de cada navegador.
+
+**URL publica:** pendente da primeira publicacao autenticada na Vercel.
+
 ## Fase 1 — Infraestrutura base
 
 - **Rotas:** TanStack Router com geracao baseada em arquivos em `src/routes/`; o plugin Vite gera `src/routeTree.gen.ts`. Rotas registradas: `/`, `/nft/$nftId`, `/cart`, `/checkout`, `/login`, `/signup`, `/profile` e `/wallets`.

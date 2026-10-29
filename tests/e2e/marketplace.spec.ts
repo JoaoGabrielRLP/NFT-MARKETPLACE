@@ -85,6 +85,8 @@ test('ordena o catalogo, pagina e restaura a pagina anterior pelo historico', as
 test('abre detalhe por URL direta e exibe estado para NFT inexistente', async ({ page }) => {
   await page.goto('/nft/reliquia-001')
   await expect(page.getByRole('heading', { name: 'Reliquia Solar #003' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Reliquia Solar #003' })).toBeVisible()
 
   await page.goto('/nft/nft-inexistente')
   await expect(page.getByRole('heading', { name: 'Esta peca nao esta mais por aqui.' })).toBeVisible()
