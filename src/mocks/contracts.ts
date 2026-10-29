@@ -26,6 +26,36 @@ export type CartItem = {
   quantity: number
 }
 
+export type CartEntry = CartItem & {
+  nft: Nft
+}
+
+export type CartResponse = {
+  items: CartEntry[]
+  totalItems: number
+}
+
+export type CartQuoteItem = CartEntry & {
+  lineTotalEth: string
+  isAvailable: boolean
+}
+
+export type CartQuote = {
+  items: CartQuoteItem[]
+  totalItems: number
+  subtotalEth: string
+  discountEth: string
+  networkFeeEth: string
+  totalEth: string
+  coupon: { code: string; discountPercent: number } | null
+  canCheckout: boolean
+  issues: string[]
+}
+
+export type CartMigration = {
+  mergedItems: number
+}
+
 export type Wallet = {
   id: string
   label: string
@@ -43,14 +73,38 @@ export type OrderItem = {
   unitPriceEth: string
 }
 
+export type OrderWallet = Pick<Wallet, 'id' | 'label' | 'address' | 'network'>
+
 export type Order = {
   id: string
   userId: string
+  idempotencyKey: string
+  collector: {
+    name: string
+    email: string
+  }
+  wallet: OrderWallet
   status: OrderStatus
   items: OrderItem[]
+  subtotalEth: string
+  discountEth: string
+  networkFeeEth: string
+  coupon: CartQuote['coupon']
   totalEth: string
   version: number
   createdAt: string
+}
+
+export type CreateOrderRequest = {
+  items: CartItem[]
+  couponCode?: string
+  collector: {
+    name: string
+    email: string
+  }
+  walletId: string
+  network: string
+  expectedQuote: CartQuote
 }
 
 export type NftUpdatedEvent = {

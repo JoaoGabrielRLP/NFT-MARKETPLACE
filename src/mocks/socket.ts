@@ -1,15 +1,15 @@
 import { toSocketIo } from '@mswjs/socket.io-binding'
 import { ws } from 'msw'
 
-const socketUrl = `${window.location.origin.replace(/^http/, 'ws')}/`
+const socketUrl = `${window.location.origin.replace(/^http/, 'ws')}/*`
 const socketServer = ws.link(socketUrl)
 const clients = new Set<(eventName: string, payload: unknown) => void>()
 
 const socketHandler = socketServer.addEventListener('connection', (connection) => {
   const socket = toSocketIo(connection)
   const emit = (eventName: string, payload: unknown) => socket.client.emit(eventName, payload)
-  let connected = true
   clients.add(emit)
+  let connected = true
   const heartbeat = window.setInterval(() => {
     if (connected) connection.client.send('2')
   }, 25_000)

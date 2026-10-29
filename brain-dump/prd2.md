@@ -1,0 +1,10 @@
+Eu seguiria esta ordem para fechar as pendências descritas no README de referência em `brain-dump/README.md`:
+
+1. **Resolver e validar Socket.IO com MSW.** É a pendência mais importante: `nft.updated` e `order.updated` precisam funcionar pelo cliente Socket.IO; o polling do checkout é uma contingência, não substitui esse requisito.
+2. **Expandir a suíte Playwright.** Os quatro testes atuais cobrem fluxos centrais, mas faltam cenários pedidos pelo README, como sessão e logout, favoritos, perfil e carteiras, cupons, falhas, desconexão e retomada, acessibilidade e carregamento lento. A cobertura deve rodar em Chromium desktop e mobile; também são solicitadas baselines de regressão visual.
+3. **Completar as auditorias Lighthouse.** Auditar início e detalhe em desktop e mobile, com três execuções por combinação; reportar as medianas de Performance, Accessibility, Best Practices e SEO, além de LCP, CLS e TBT. Hoje há medições locais de Performance, mas não essa cobertura completa.
+4. **Documentar a arquitetura.** Criar o `ARCHITECTURE.md` solicitado no documento de referência, registrando contratos, eventos, sessão, carrinho, cache, reconciliação REST/Socket.IO e limitações conhecidas.
+5. **Publicar e validar a entrega.** Fazer deploy acessível com mocks e fluxos funcionando, testar acesso direto e refresh das rotas e registrar no README o link público e instruções para reproduzir os cenários.
+6. **Atualizar o README principal.** Ele ainda marca fases como “em andamento”; ao terminar, alinhar esse status às validações realizadas e não declarar como coberto nenhum requisito que não tenha sido testado.
+
+Em paralelo, eu preservaria o trabalho atual em commits organizados antes de iniciar uma sequência maior de correções. Só consideraria a entrega completa depois que essas etapas estiverem validadas e documentadas.

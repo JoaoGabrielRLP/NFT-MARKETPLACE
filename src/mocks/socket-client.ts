@@ -1,6 +1,7 @@
-import { io } from 'socket.io-client'
+import type { Socket } from 'socket.io-client'
 
-export function createMockSocket() {
+export async function createMockSocket(): Promise<Socket> {
+  const { io } = await import('socket.io-client')
   return io(window.location.origin, {
     path: '/socket.io/',
     transports: ['websocket'],

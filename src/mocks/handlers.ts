@@ -1,7 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import type {
   ApiError,
+  CartQuote,
   CartItem,
+  CreateOrderRequest,
   MockScenario,
   Nft,
   NftUpdatedEvent,
@@ -22,6 +24,7 @@ import {
 } from './database'
 import { clearMockScenario, getMockScenario, setMockScenario, withMockScenario } from './scenario'
 import { broadcastMockEvent } from './socket'
+import { getCartQuoteSignature } from '@/lib/cart-quote'
 
 type JsonBody<T> = { data: T } | { response: Response }
 
@@ -108,6 +111,90 @@ function formatEth(wei: bigint) {
   const whole = wei / 10n ** 18n
   const fraction = (wei % 10n ** 18n).toString().padStart(18, '0').replace(/0+$/, '')
   return fraction ? `${whole}.${fraction}` : whole.toString()
+}
+
+function mergeGuestCart(userId: string) {
+  const database = getDatabase()
+  const guestItems = database.cartsByUser[getGuestId()] ?? []
+  if (guestItems.length === 0) return 0
+
+  const userItems = (database.cartsByUser[userId] ??= [])
+  for (const guestItem of guestItems) {
+    const existing = userItems.find((item) => item.nftId === guestItem.nftId)
+    if (existing) existing.quantity += guestItem.quantity
+    else userItems.push({ ...guestItem })
+  }
+  database.cartsByUser[getGuestId()] = []
+  saveDatabase()
+  return guestItems.length
+}
+
+function createCartQuote(request: Request, couponCode?: string): CartQuote | Response {
+  const database = getDatabase()
+  const userId = activeUserId(request)
+  const cartUserId = userId ?? getGuestId()
+  const entries = (database.cartsByUser[cartUserId] ?? [])
+    .map((item) => ({
+      ...item,
+      nft: database.nfts.find((nft) => nft.id === item.nftId),
+    }))
+    .filter((item): item is typeof item & { nft: Nft } => Boolean(item.nft))
+
+  const normalizedCoupon = couponCode?.trim().toUpperCase()
+  const couponDefinitions: Record<string, { discountPercent: number; expiresAt: string }> = {
+    ARTE10: { discountPercent: 10, expiresAt: '2099-12-31T23:59:59.000Z' },
+    FUTURO15: { discountPercent: 15, expiresAt: '2099-12-31T23:59:59.000Z' },
+    EXPIRADO: { discountPercent: 10, expiresAt: '2000-01-01T00:00:00.000Z' },
+  }
+  const couponDefinition = normalizedCoupon ? couponDefinitions[normalizedCoupon] : undefined
+  if (normalizedCoupon && !couponDefinition) {
+    return errorResponse(400, 'COUPON_INVALID', 'Este cupom nao e valido.')
+  }
+  if (couponDefinition && new Date(couponDefinition.expiresAt).getTime() <= Date.now()) {
+    return errorResponse(400, 'COUPON_EXPIRED', 'Este cupom expirou.')
+  }
+
+  let subtotalWei = 0n
+  let totalItems = 0
+  const issues: string[] = []
+  const items = entries.map((entry) => {
+    const lineTotalWei = parseEth(entry.nft.priceEth)! * BigInt(entry.quantity)
+    subtotalWei += lineTotalWei
+    totalItems += entry.quantity
+    const isAvailable = entry.quantity <= entry.nft.availableSupply && entry.quantity <= 20
+    if (entry.quantity > entry.nft.availableSupply) {
+      issues.push(`${entry.nft.name}: apenas ${entry.nft.availableSupply} unidades estao disponiveis.`)
+    }
+    if (entry.quantity > 20) {
+      issues.push(`${entry.nft.name}: reduza a quantidade para no maximo 20 unidades.`)
+    }
+    return {
+      ...entry,
+      lineTotalEth: formatEth(lineTotalWei),
+      isAvailable,
+    }
+  })
+
+  const discountWei = couponDefinition
+    ? (subtotalWei * BigInt(couponDefinition.discountPercent)) / 100n
+    : 0n
+  const discountedSubtotalWei = subtotalWei - discountWei
+  const networkFeeWei = items.length > 0 ? parseEth('0.005')! : 0n
+  const coupon = couponDefinition && normalizedCoupon
+    ? { code: normalizedCoupon, discountPercent: couponDefinition.discountPercent }
+    : null
+
+  return {
+    items,
+    totalItems,
+    subtotalEth: formatEth(subtotalWei),
+    discountEth: formatEth(discountWei),
+    networkFeeEth: formatEth(networkFeeWei),
+    totalEth: formatEth(discountedSubtotalWei + networkFeeWei),
+    coupon,
+    canCheckout: items.length > 0 && issues.length === 0,
+    issues,
+  }
 }
 
 function filterAndSortNfts(url: URL): PaginatedNfts | Response {
@@ -203,6 +290,58 @@ function validCartItem(item: unknown): item is CartItem {
   )
 }
 
+function validCartQuote(value: unknown): value is CartQuote {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    typeof value.totalItems === 'number' &&
+    typeof value.subtotalEth === 'string' &&
+    parseEth(value.subtotalEth) !== null &&
+    typeof value.discountEth === 'string' &&
+    parseEth(value.discountEth) !== null &&
+    typeof value.networkFeeEth === 'string' &&
+    parseEth(value.networkFeeEth) !== null &&
+    typeof value.totalEth === 'string' &&
+    parseEth(value.totalEth) !== null &&
+    (value.coupon === null ||
+      (isRecord(value.coupon) &&
+        typeof value.coupon.code === 'string' &&
+        typeof value.coupon.discountPercent === 'number')) &&
+    value.items.every((item) =>
+      isRecord(item) &&
+      typeof item.nftId === 'string' &&
+      Number.isInteger(item.quantity) &&
+      typeof item.lineTotalEth === 'string' &&
+      typeof item.isAvailable === 'boolean' &&
+      isRecord(item.nft) &&
+      typeof item.nft.priceEth === 'string' &&
+      typeof item.nft.availableSupply === 'number' &&
+      typeof item.nft.version === 'number',
+    )
+  )
+}
+
+function validCreateOrderRequest(value: unknown): value is CreateOrderRequest {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.items) &&
+    value.items.length > 0 &&
+    value.items.every(validCartItem) &&
+    (value.couponCode === undefined || typeof value.couponCode === 'string') &&
+    isRecord(value.collector) &&
+    typeof value.collector.name === 'string' &&
+    value.collector.name.trim().length >= 2 &&
+    value.collector.name.trim().length <= 80 &&
+    typeof value.collector.email === 'string' &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.collector.email) &&
+    typeof value.walletId === 'string' &&
+    value.walletId.length > 0 &&
+    typeof value.network === 'string' &&
+    value.network.length > 0 &&
+    validCartQuote(value.expectedQuote)
+  )
+}
+
 function validWalletInput(value: unknown): value is Omit<Wallet, 'id'> {
   return (
     isRecord(value) &&
@@ -258,6 +397,7 @@ const apiHandlers = [
         userId,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1_000).toISOString(),
       })
+      mergeGuestCart(userId)
       saveDatabase()
       const session = getDatabase().sessions.at(-1)!
       return HttpResponse.json({ user: profile, token: session.token }, { status: 201 })
@@ -281,6 +421,7 @@ const apiHandlers = [
         userId: user.profile.id,
         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1_000).toISOString(),
       })
+      mergeGuestCart(user.profile.id)
       saveDatabase()
       return HttpResponse.json({ user: user.profile, token })
     }),
@@ -376,6 +517,21 @@ const apiHandlers = [
         items,
         totalItems: items.reduce((total, item) => total + item.quantity, 0),
       })
+    }),
+  ),
+
+  http.post('/api/cart/quote', async ({ request }) =>
+    withMockScenario(request, async () => {
+      const result = await readJson<{ couponCode?: string }>(request)
+      if ('response' in result) return result.response
+      if (
+        result.data.couponCode !== undefined &&
+        typeof result.data.couponCode !== 'string'
+      ) {
+        return errorResponse(400, 'INVALID_COUPON', 'O codigo do cupom e invalido.')
+      }
+      const quote = createCartQuote(request, result.data.couponCode)
+      return quote instanceof Response ? quote : HttpResponse.json(quote)
     }),
   ),
 
@@ -560,6 +716,20 @@ const apiHandlers = [
     }),
   ),
 
+  http.get('/api/orders/by-idempotency/:idempotencyKey', ({ params, request }) =>
+    withMockScenario(request, async () => {
+      const { userId, response } = requireUser(request)
+      if (response) return response
+      const record = getDatabase().idempotencyRecords[`${userId}:${params.idempotencyKey}`]
+      const order = record
+        ? getDatabase().orders.find((item) => item.id === record.orderId && item.userId === userId)
+        : undefined
+      return order
+        ? HttpResponse.json({ order })
+        : errorResponse(404, 'ORDER_NOT_FOUND', 'Nenhum pedido foi encontrado para esta transacao.')
+    }),
+  ),
+
   http.get('/api/orders/:orderId', ({ params, request }) =>
     withMockScenario(request, async () => {
       const { userId, response } = requireUser(request)
@@ -575,13 +745,13 @@ const apiHandlers = [
     withMockScenario(request, async () => {
       const { userId, response } = requireUser(request)
       if (response) return response
-      const result = await readJson<{ items: CartItem[] }>(request)
+      const result = await readJson<CreateOrderRequest>(request)
       if ('response' in result) return result.response
-      if (!Array.isArray(result.data.items) || result.data.items.length === 0 || !result.data.items.every(validCartItem)) {
-        return errorResponse(400, 'VALIDATION_ERROR', 'O pedido deve conter itens validos.')
+      if (!validCreateOrderRequest(result.data)) {
+        return errorResponse(400, 'VALIDATION_ERROR', 'Os dados do pedido sao invalidos.')
       }
       const idempotencyKey = request.headers.get('idempotency-key')
-      if (!idempotencyKey) {
+      if (!idempotencyKey || idempotencyKey.length > 200) {
         return errorResponse(400, 'IDEMPOTENCY_KEY_REQUIRED', 'Informe Idempotency-Key.')
       }
       const payloadHash = await hashPassword(JSON.stringify(result.data))
@@ -597,29 +767,63 @@ const apiHandlers = [
           : errorResponse(409, 'ORDER_STATE_INVALID', 'O pedido idempotente nao esta disponivel.')
       }
 
-      let totalWei = 0n
-      const items = []
-      for (const item of result.data.items) {
-        const nft = getDatabase().nfts.find((entry) => entry.id === item.nftId)
-        if (!nft) return errorResponse(404, 'NFT_NOT_FOUND', 'NFT nao encontrado.')
-        if (item.quantity > nft.availableSupply) {
-          return errorResponse(409, 'INSUFFICIENT_SUPPLY', 'Quantidade indisponivel.')
-        }
-        totalWei += parseEth(nft.priceEth)! * BigInt(item.quantity)
-        items.push({
-          nftId: nft.id,
-          name: nft.name,
-          quantity: item.quantity,
-          unitPriceEth: nft.priceEth,
+      const expectedWallet = (getDatabase().walletsByUser[userId] ?? [])
+        .find((wallet) => wallet.id === result.data.walletId)
+      if (!expectedWallet || expectedWallet.network !== result.data.network) {
+        return errorResponse(400, 'WALLET_INVALID', 'Selecione uma carteira valida para a rede escolhida.')
+      }
+
+      const currentQuote = createCartQuote(request, result.data.couponCode)
+      if (currentQuote instanceof Response) return currentQuote
+      if (!currentQuote.canCheckout) {
+        return errorResponse(409, 'CART_NOT_CHECKOUT_READY', 'A disponibilidade do carrinho mudou.', {
+          quote: currentQuote,
         })
       }
 
+      const currentCart = userCarts(userId)
+      const sameCart =
+        currentCart.length === result.data.items.length &&
+        currentCart.every((item, index) =>
+          item.nftId === result.data.items[index].nftId &&
+          item.quantity === result.data.items[index].quantity,
+        )
+      if (
+        !sameCart ||
+        getCartQuoteSignature(currentQuote) !== getCartQuoteSignature(result.data.expectedQuote)
+      ) {
+        return errorResponse(409, 'QUOTE_CHANGED', 'Preco ou disponibilidade mudou. Revise os valores antes de confirmar.', {
+          quote: currentQuote,
+        })
+      }
+
+      const items = currentQuote.items.map(({ nft, quantity }) => ({
+        nftId: nft.id,
+        name: nft.name,
+        quantity,
+        unitPriceEth: nft.priceEth,
+      }))
       const order: Order = {
         id: newId('order'),
         userId,
+        idempotencyKey,
+        collector: {
+          name: result.data.collector.name.trim(),
+          email: result.data.collector.email.trim().toLowerCase(),
+        },
+        wallet: {
+          id: expectedWallet.id,
+          label: expectedWallet.label,
+          address: expectedWallet.address,
+          network: expectedWallet.network,
+        },
         status: 'pending',
         items,
-        totalEth: formatEth(totalWei),
+        subtotalEth: currentQuote.subtotalEth,
+        discountEth: currentQuote.discountEth,
+        networkFeeEth: currentQuote.networkFeeEth,
+        coupon: currentQuote.coupon,
+        totalEth: currentQuote.totalEth,
         version: 1,
         createdAt: new Date().toISOString(),
       }
@@ -678,8 +882,14 @@ const apiHandlers = [
       }
       const order = getDatabase().orders.find((item) => item.id === orderId)
       if (!order) return errorResponse(404, 'ORDER_NOT_FOUND', 'Pedido nao encontrado.')
+      if (order.status !== 'pending' && order.status !== status) {
+        return errorResponse(409, 'ORDER_ALREADY_FINAL', 'O pedido ja possui um estado final.')
+      }
       order.status = status
       order.version += 1
+      if (status === 'confirmed') {
+        getDatabase().cartsByUser[order.userId] = []
+      }
       saveDatabase()
       const event: OrderUpdatedEvent = {
         orderId: order.id,
