@@ -4,7 +4,7 @@ Frontend de um marketplace de NFTs desenvolvido por etapas, conforme o escopo em
 
 ## Estado do projeto
 
-As Fases 1 a 6 estao implementadas. A integracao Socket.IO do mock foi validada no navegador para `nft.updated` e `order.updated`; o checkout mantem polling como contingencia se a conexao em tempo real nao estiver disponivel. A Fase 7 segue em andamento, com cobertura E2E e auditorias Lighthouse em expansao.
+As Fases 1 a 6 do produto estao implementadas, e a cobertura E2E foi executada em Chromium desktop e mobile. As Etapas 1 a 4 do `brain-dump/prd2.md` foram concluidas. A Etapa 5 esta preparada para a Vercel, mas a publicacao e a validacao da URL publica ainda estao pendentes; a CLI deste ambiente nao esta autenticada. A Etapa 6 foi concluida com a atualizacao deste README para refletir resultados verificados. A Fase 7 de qualidade permanece em andamento: a auditoria Lighthouse encontrou metas de Performance nao atingidas na tela de detalhe.
 
 ## Requisitos
 
@@ -25,14 +25,14 @@ npm run build:mock
 npm run preview
 ```
 
-Para executar os testes E2E, instale o navegador Chromium uma vez e rode:
+Para executar os testes E2E de forma reproduzivel, instale o Chromium uma vez e rode a suite sequencialmente:
 
 ```bash
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e -- --workers=1
 ```
 
-O Playwright inicia automaticamente uma instancia isolada do app mockado em `127.0.0.1:4175`. Para abrir a interface interativa dos testes, use `npm run test:e2e:ui`.
+O Playwright inicia automaticamente uma instancia do app mockado em `127.0.0.1:4175`. A execucao sequencial passou nos 32 casos (16 cenarios em Chromium desktop e mobile). Uma execucao paralela padrao apresentou falhas intermitentes em um cenario HTTP, na conexao Socket.IO e em uma baseline visual mobile; a repeticao sequencial passou integralmente. Para abrir a interface interativa dos testes, use `npm run test:e2e:ui`.
 
 Para gerar uma auditoria Lighthouse, primeiro gere e sirva o build mockado em um terminal:
 
@@ -152,11 +152,11 @@ Os eventos incluem identificador estavel e `version`. O helper `createMockSocket
 
 **Validacao Socket.IO:** a conexao e os eventos `nft.updated` e `order.updated` foram exercitados no navegador com o `socket.io-client` e o MSW. O cliente Socket.IO e carregado depois da inicializacao do interceptor WebSocket do MSW para que use o construtor de WebSocket interceptado.
 
-## Fase 5 — Carrinho (em andamento)
+## Fase 5 — Carrinho e tempo real
 
 - **Carrinho:** `/cart` permite adicionar, ajustar e remover itens; os dados sao persistidos pelo mock. O login/cadastro mescla o carrinho visitante na conta.
 - **Cotacao:** `POST /cart/quote` retorna itens e totais como strings decimais. Os calculos usam `BigInt` em wei; a taxa de rede simulada e `0.005 ETH`. Cupons mockados: `ARTE10` (10%), `FUTURO15` (15%) e `EXPIRADO` (erro de cupom expirado); codigos desconhecidos retornam cupom invalido.
-- **Tempo real:** o cliente recebe `nft.updated` e `order.updated`; as atualizacoes versionadas sincronizam o cache do catalogo, carrinho e recibo. O polling continua como contingencia para atualizacoes de pedido.
+- **Tempo real:** o cliente recebe `nft.updated` e `order.updated`; as atualizacoes versionadas sincronizam o cache do catalogo, carrinho e recibo. O polling continua como contingencia para atualizacoes de pedido. A conexao e os dois eventos foram validados com `socket.io-client` e MSW.
 
 ## Fase 3 — Layout, acessibilidade e autenticacao
 
@@ -174,7 +174,7 @@ Os eventos incluem identificador estavel e `version`. O helper `createMockSocket
 - **Favoritos:** pessoas autenticadas podem salvar/remover obras. O estado atualiza de forma otimista pelo TanStack Query e reverte em caso de falha; visitantes sao direcionados ao login e retornam ao catalogo.
 - **Detalhes:** `/nft/$nftId` pode ser aberto diretamente, carrega os dados do endpoint e diferencia obra inexistente de falha de rede. Tambem apresenta outras obras da colecao.
 
-## Fase 6 — Checkout e confirmacao (em andamento)
+## Fase 6 — Checkout e confirmacao
 
 - **Pagamento simulado:** `/checkout` exige sessao, dados do colecionador, carteira previamente cadastrada e sua rede. Nenhuma conexao Web3 e feita; chaves privadas nunca sao solicitadas.
 - **Revalidacao:** antes de criar pedido, a tela consulta uma cotacao REST atual. Alteracoes de preco/estoque bloqueiam o envio ate que os novos valores sejam revisados; o endpoint de pedido tambem compara o snapshot recebido com a cotacao atual para fechar a janela entre validacao e criacao.
@@ -182,11 +182,20 @@ Os eventos incluem identificador estavel e `version`. O helper `createMockSocket
 - **Recibo:** pedidos ficam pendentes ate receber `order.updated`. A pagina consulta o status periodicamente como contingencia se a conexao Socket.IO nao estiver disponivel. O evento atualiza o recibo em tempo real; a confirmacao limpa o carrinho e a rejeicao preserva os itens.
 - **Validacao:** os testes E2E confirmam a entrega de `nft.updated` e `order.updated` pelo cliente Socket.IO, alem da atualizacao do catalogo e do recibo. Cotacao alterada, recuperacao de tentativa apos refresh e confirmacao/rejeicao via API mock tambem foram verificadas no navegador.
 
-As telas continuam seguindo as referencias visuais em `brain-dump/`. A **Fase 7 — Qualidade e Testes E2E** esta em andamento.
+As telas continuam seguindo as referencias visuais em `brain-dump/`.
 
 ## Fase 7 — Qualidade e testes E2E (em andamento)
 
-- **Playwright:** `playwright.config.ts` inicia o app em modo mock em uma porta isolada. Os testes em `tests/e2e/` cobrem filtros combinados refletidos na URL, adicionar/alterar/remover itens do carrinho, compra com confirmacao do pedido, erro HTTP no envio, recuperacao apos refresh com a mesma chave idempotente e eventos Socket.IO de NFTs e pedidos.
-- **Execucao local:** rode `npx playwright install chromium` uma vez e depois `npm run test:e2e`. Use `npm run test:e2e:ui` para depurar os testes.
-- **Lighthouse:** `npm run build:mock` seguido de `npm run preview -- --host 127.0.0.1 --port 4175 --strictPort` serve o build para os comandos `npm run lighthouse:desktop` e `npm run lighthouse:mobile`. Os relatorios em `artifacts/lighthouse/` permitem acompanhar Performance, LCP, CLS e TBT; a meta de qualidade e Performance acima de 90, sem tratar esse alvo como resultado medido antes de rodar a auditoria.
-- **Medicao local desta etapa:** Performance 100/100 nas duas configuracoes; desktop com LCP 0,8 s, CLS 0 e TBT 0 ms; mobile com LCP 0,8 s, CLS 0,002 e TBT 40 ms. Sao valores de uma execucao local do build mock e podem variar com ambiente e hardware.
+- **Playwright:** a suite em `tests/e2e/` contem 16 cenarios, executados em Chromium desktop e mobile. A execucao serial validada passou em 32/32 testes e cobre conta/sessao, favoritos, perfil e carteiras, cupons, falhas e recuperacao, filtros e historico, carrinho, checkout, idempotencia, Socket.IO, acesso direto e refresh de rota e baselines visuais. A execucao paralela realizada apresentou tres falhas; a repeticao serial passou integralmente. Use `npm run test:e2e -- --workers=1` para reproduzir o resultado aprovado.
+- **Auditoria Lighthouse:** a matriz completa executa tres vezes cada combinacao de pagina e perfil e registra medianas de Performance, Accessibility, Best Practices, SEO, LCP, CLS e TBT. Para reproduzir, rode `npm run build:mock`, sirva o build em `127.0.0.1:4176` com `npm run preview -- --host 127.0.0.1 --port 4176 --strictPort` e execute `node scripts/lighthouse-audit.mjs`. Os relatorios finais estao em [`brain-dump/lighthouse-reports/`](./brain-dump/lighthouse-reports/).
+- **Resultados Lighthouse (medianas):**
+
+  | Pagina | Perfil | Performance | Accessibility | Best Practices | SEO | LCP | CLS | TBT |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Inicio | Desktop | 99 | 96 | 100 | 92 | 0.85 s | 0.000 | 0 ms |
+  | Detalhe NFT | Desktop | 80 | 95 | 100 | 92 | 0.86 s | 0.418 | 0 ms |
+  | Inicio | Mobile | 100 | 96 | 100 | 92 | 0.76 s | 0.002 | 16 ms |
+  | Detalhe NFT | Mobile | 64 | 95 | 100 | 92 | 3.89 s | 0.774 | 37 ms |
+
+- **Pendencias verificadas:** Performance da pagina de detalhe ficou abaixo da meta 90 em desktop e mobile. O Lighthouse reportou CLS elevado no layout do detalhe e contraste 4,45:1 para `.nft-price-label`, abaixo do minimo 4,5:1. Os diagnosticos e os quatro relatorios HTML estao no [relatorio detalhado](./brain-dump/lighthouse-reports/audit-report.md).
+- **Publicacao:** a configuracao e as instrucoes da Vercel estao preparadas, mas ainda nao ha URL publica: a conta nao esta autenticada neste ambiente. Acesso direto e refresh foram validados localmente no build de producao; a validacao hospedada continua pendente.
